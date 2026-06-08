@@ -200,21 +200,40 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .dot-done{background:var(--go)}.dot-help{background:var(--accent2)}.dot-card{background:var(--blue)}
 
 /* FLOOR */
-.floor{position:relative;margin:0 20px 24px;height:var(--floor-h,640px);min-height:580px;border-radius:20px;border:1.5px dashed rgba(255,255,255,.1);background:rgba(255,255,255,.02);padding:12px;overflow:hidden}
+/* ── JOURNEY FLOOR ── routes flow left→right with connector arrows ── */
+.floor{position:relative;margin:0 20px 24px;border-radius:20px;border:1.5px dashed rgba(255,255,255,.1);background:rgba(255,255,255,.02);padding:34px 20px 22px;display:flex;flex-wrap:wrap;align-items:stretch;gap:22px 0;overflow-x:auto}
+@media(max-width:560px){.floor{padding:30px 14px 16px;gap:16px 0}}
+.flow-step{display:flex;align-items:center;flex:0 0 auto}
+.station.flow-card{width:190px;margin-top:6px}
+@media(max-width:560px){.station.flow-card{width:160px}}
+.flow-arrow{flex:0 0 auto;width:48px;display:grid;place-items:center;color:var(--muted);font-size:26px;font-weight:700;opacity:.45;align-self:center}
+.flow-arrow.fa-open{color:var(--go);opacity:1;text-shadow:0 0 8px rgba(62,207,142,.5)}
+.flow-arrow.fa-done{color:var(--go);opacity:.55}
+@media(max-width:560px){.flow-arrow{width:30px;font-size:20px}}
+/* route number badge sitting on the card's top edge */
+.flow-num{position:absolute;top:-13px;left:14px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:'Bebas Neue';font-size:18px;color:#0f1117;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.4);z-index:3}
+.tier-ready .flow-num{background:var(--blue)}
+.tier-steady .flow-num{background:var(--warn)}
+.tier-go .flow-num{background:var(--go)}
+.is-bonus .flow-num{background:var(--purple)}
 
-/* SCENE BACKGROUND (stadium map) */
-.floor-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.92}
 .floor>.station{z-index:2}
-.floor>.floor-links{z-index:1}
 .map-badge{font-size:13px;font-weight:700;color:var(--go);background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.3);border-radius:8px;padding:6px 12px}
-/* zone label on each station card — names the stadium area it occupies */
-.station-zone{font-size:10px;font-weight:800;letter-spacing:.4px;color:var(--go);background:rgba(62,207,142,.13);border:1px solid rgba(62,207,142,.28);border-radius:999px;padding:2px 8px;display:inline-block;margin-bottom:5px}
-.station.is-bonus .station-zone{color:var(--purple);background:rgba(192,132,252,.14);border-color:rgba(192,132,252,.3)}
+/* tier badge on each route card — Ready / Steady / Go */
+.station-zone{font-size:10px;font-weight:800;letter-spacing:.4px;border-radius:999px;padding:2px 9px;display:inline-block;margin-bottom:6px}
+.tier-ready .station-zone{color:var(--blue);background:rgba(77,171,247,.14);border:1px solid rgba(77,171,247,.3)}
+.tier-steady .station-zone{color:var(--warn);background:rgba(245,166,35,.14);border:1px solid rgba(245,166,35,.3)}
+.tier-go .station-zone{color:var(--go);background:rgba(62,207,142,.14);border:1px solid rgba(62,207,142,.3)}
+.station.is-bonus .station-zone{color:var(--purple)!important;background:rgba(192,132,252,.14)!important;border-color:rgba(192,132,252,.3)!important}
+/* tier accent on the card top border (overridden by help/card/locked states) */
+.tier-ready{border-top-color:var(--blue)}
+.tier-steady{border-top-color:var(--warn)}
+.tier-go{border-top-color:var(--go)}
 body.docked .floor{padding-bottom:250px}
 body.station-min .floor{padding-bottom:90px}
 
 /* STATIONS */
-.station{position:absolute;width:172px;background:var(--surface);border:1px solid var(--border);border-top:5px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 14px 12px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;transition:transform .15s,box-shadow .15s;user-select:none}
+.station{position:relative;width:auto;background:var(--surface);border:1px solid var(--border);border-top:5px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 14px 12px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;transition:transform .15s,box-shadow .15s;user-select:none}
 .station:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 12px 32px rgba(0,0,0,.5)}
 .station.has-help{border-top-color:var(--accent2)!important;box-shadow:0 0 0 2px rgba(255,107,107,.3),0 8px 24px rgba(0,0,0,.4);animation:pulseHelp 1.4s infinite}
 .station.has-card{border-top-color:var(--blue)!important;box-shadow:0 0 0 2px rgba(77,171,247,.25),0 8px 24px rgba(0,0,0,.4)}
@@ -232,21 +251,14 @@ body.station-min .floor{padding-bottom:90px}
 .station-cnt{position:absolute;top:-9px;right:-9px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;box-shadow:0 2px 8px rgba(108,99,255,.5)}
 .station-del{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:6px;background:rgba(255,107,107,.15);border:none;cursor:pointer;display:grid;place-items:center;font-size:10px;color:var(--accent2);opacity:0;transition:opacity .2s}
 .station:hover .station-del{opacity:1}
+/* close / reopen toggle on bonus routes (sits left of the delete ✕) */
+.station-close{position:absolute;top:6px;right:30px;width:20px;height:20px;border-radius:6px;background:rgba(245,166,35,.18);border:none;cursor:pointer;display:grid;place-items:center;font-size:11px;color:var(--warn);opacity:0;transition:opacity .2s}
+.station:hover .station-close{opacity:1}
+.station.is-closed{opacity:.55;filter:grayscale(.35)}
+.station.is-closed:hover{transform:none}
+.station-closed-badge{font-size:9px;font-weight:800;letter-spacing:.5px;color:var(--warn);background:rgba(245,166,35,.16);border:1px solid rgba(245,166,35,.35);border-radius:999px;padding:2px 8px;display:inline-block;margin-bottom:5px}
 .station-edit{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:6px;background:rgba(108,99,255,.18);border:none;cursor:pointer;display:grid;place-items:center;font-size:11px;color:var(--accent);opacity:0;transition:opacity .2s}
 .station:hover .station-edit{opacity:1}
-
-/* ── STATION LINK CONNECTORS (SVG overlay) ── */
-.floor-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
-.floor>.station{z-index:1}
-.link-line{fill:none;stroke:rgba(255,255,255,.14);stroke-width:2.5;stroke-dasharray:7 7}
-.link-line.link-open{stroke:var(--go);stroke-dasharray:none;stroke-width:3;filter:drop-shadow(0 0 3px rgba(62,207,142,.5))}
-.link-line.link-done{stroke:var(--go);opacity:.5;stroke-dasharray:none}
-.link-arrow{fill:rgba(255,255,255,.18)}
-.link-arrow.la-open{fill:var(--go)}
-.link-arrow.la-done{fill:var(--go);opacity:.5}
-.link-dot{fill:var(--surface);stroke:rgba(255,255,255,.18);stroke-width:2}
-.link-dot.ld-open{stroke:var(--go);fill:rgba(62,207,142,.2)}
-.link-dot.ld-done{stroke:var(--go);fill:var(--go)}
 
 /* ── LOCKED STATION ── */
 .station.is-locked{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
@@ -511,7 +523,7 @@ body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme
     <div class="t-grp">
       <button class="btn btn-go btn-sm" id="showDashBtn">📊 Dashboard</button>
       <button class="btn btn-accent btn-sm" id="preLearnBtn">🧠 Pre-Learning</button>
-      <button class="btn btn-purple btn-sm" id="addBonusBtn">＋ Add Station</button>
+      <button class="btn btn-purple btn-sm" id="addBonusBtn">＋ Add Route</button>
       <button class="btn btn-ghost btn-sm" id="showBoardBtn">📋 Clarification Board</button>
     </div>
     <div class="t-divider"></div>
@@ -560,7 +572,7 @@ body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme
     <div class="dock-head">
       <div class="dock-num" id="dNum">1</div>
       <div class="dock-info">
-        <h3 id="dName">Station One</h3>
+        <h3 id="dName">Route One</h3>
         <div class="dock-who" id="dWho">You</div>
         <div id="dBanner" class="dock-banner busy"></div>
       </div>
@@ -612,8 +624,8 @@ body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme
 <!-- ═══ EDIT STATION MODAL (rename + resource links) ═══ -->
 <div id="editStationModal" class="modal-overlay hide">
   <div class="modal-box">
-    <h3 id="editStationTitle">✏️ Edit Station</h3>
-    <p class="modal-sub" id="editStationSub">Rename this station and attach resource links.</p>
+    <h3 id="editStationTitle">✏️ Edit Route</h3>
+    <p class="modal-sub" id="editStationSub">Rename this route and attach resource links.</p>
     <div class="modal-scroll">
     <div class="field"><label>STATION NAME</label>
       <input id="editStationName" maxlength="40" autocomplete="off"></div>
@@ -633,11 +645,11 @@ body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme
 <div id="addStationModal" class="modal-overlay hide">
   <div class="modal-box">
     <h3>➕ Add Bonus Station</h3>
-    <p class="modal-sub">Students will be automatically invited to join this station.</p>
+    <p class="modal-sub">Students will be automatically invited to join this route.</p>
     <div class="modal-scroll">
     <div class="field"><label>STATION NAME</label>
       <input id="bonusName" placeholder="e.g. Extension Challenge" maxlength="40" autocomplete="off"></div>
-    <div class="field"><label>TASK CARD (shown to students at this station)</label>
+    <div class="field"><label>TASK CARD (shown to students at this route)</label>
       <textarea id="bonusTask" placeholder="Describe the task students should complete here…" maxlength="500"></textarea></div>
     <div class="field"><label>RESOURCE LINKS (optional — paste document/video URLs)</label>
       <div class="doc-rows" id="bonusDocRows"></div>
@@ -916,12 +928,21 @@ let _dragInProgress=false; // suppress roster refresh during a drag
 
 /* ─── LABELS ─── */
 const WORDS=['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
-function defaultStationLabel(idx,total){return idx===total?'You DO 🎯':'Station '+(WORDS[idx-1]||idx);}
+function defaultStationLabel(idx,total){return idx===total?'You DO 🎯':'Route '+(WORDS[idx-1]||idx);}
 function stationLabel(idx,total){
   const custom=cfg.stationNames&&cfg.stationNames[idx];
   return (custom&&String(custom).trim())?custom:defaultStationLabel(idx,total);
 }
-function stationKicker(idx,total){return idx===total?'FINAL · ACHIEVE':'STATION '+idx;}
+function stationKicker(idx,total){return idx===total?'FINAL · ACHIEVE':'ROUTE '+idx;}
+
+/* ─── TIERS ─── Ready / Steady / Go. Routes cycle through the three tiers
+   in order: 1→Ready, 2→Steady, 3→Go, 4→Ready, … so any number stays balanced. */
+const TIERS=[
+  {key:'ready', name:'Ready',  icon:'🟦'},
+  {key:'steady',name:'Steady', icon:'🟧'},
+  {key:'go',    name:'Go',     icon:'🟩'},
+];
+function tierFor(idx){return TIERS[(idx-1)%3];}
 
 /* ─── SEQUENCE & UNLOCK LOGIC ─── */
 // The ordered path is simply station 1 → 2 → … → numStations.
@@ -1593,7 +1614,7 @@ function renderManualGroups(students,g){
       `<span class="grp-chip" draggable="true" data-name="${esc(s.name)}">${esc(s.name)}</span>`
     ).join('')||'<span class="grp-empty-chip">drag names here</span>';
     const sel=`<select data-gi="${gi}" class="grp-station-sel">
-        <option value="">— choose a station —</option>
+        <option value="">— choose a route —</option>
         ${opts.map(o=>`<option value="${esc(o.id)}"${grp.stationId===o.id?' selected':''}>${esc(o.label)}</option>`).join('')}
       </select>`;
     const links=(grp.docs&&grp.docs.length)
@@ -1715,7 +1736,7 @@ async function renderGroups(students){
       `<span class="grp-chip" draggable="true" data-name="${esc(s.name)}">${esc(s.name)}<span class="gc-score">${esc(labelMetric(s))}</span></span>`
     ).join('')||'<span class="grp-empty-chip">drag names here</span>';
     const sel=`<select data-gi="${gi}" class="grp-station-sel">
-        <option value="">— choose a station —</option>
+        <option value="">— choose a route —</option>
         ${opts.map(o=>`<option value="${esc(o.id)}"${grp.stationId===o.id?' selected':''}>${esc(o.label)}</option>`).join('')}
       </select>`;
     return `<div class="grp-box" data-gi="${gi}">
@@ -1790,7 +1811,7 @@ async function sendGroupsToMap(students){
   const g=await sGet(K_GROUPS());
   if(!g){toast('No groups yet.');return;}
   const missing=g.groups.filter(gr=>!gr.stationId);
-  if(missing.length===g.groups.length){toast('Pick a station for at least one group first.');return;}
+  if(missing.length===g.groups.length){toast('Pick a route for at least one group first.');return;}
   const byName={}; students.forEach(s=>byName[s.name]=s);
   // Surface each group's resource links on its target main station (station format).
   let cfgChanged=false;
@@ -1816,7 +1837,7 @@ async function sendGroupsToMap(students){
     await sSet(kStu(name),rec);
     moved++;
   }
-  toast('📍 Sent '+moved+' student'+(moved===1?'':'s')+' to their stations'+(skipped?' ('+skipped+' had no station)':'')+'.');
+  toast('📍 Sent '+moved+' student'+(moved===1?'':'s')+' to their routes'+(skipped?' ('+skipped+' had no route)':'')+'.');
   if(cfgChanged)refresh();
   if(dashOpen)renderDashboard();
 }
@@ -1996,89 +2017,9 @@ async function renderDashboard(){
   }
 }
 
-/* ─── LAYOUT ─── */
-/* ─── SPORTS STADIUM MAP ───
-   The classroom map IS a sports stadium. Every station is anchored to a
-   named area of the stadium (centre circle, penalty boxes, stands, corners,
-   dugouts, the track…). Stations no longer float on an abstract grid — each
-   one occupies a real zone on the pitch, so the path reads as a tour of the
-   ground. Coordinates are CENTRES expressed as [left%, top%]; the render
-   converts them to a top-left card anchor.
-
-   Zone order is deliberately a sensible walking route around the ground:
-   kick-off in the middle, out to each goal, into the stands and corners,
-   finishing on the running track. */
-const STADIUM_ZONES=[
-  {key:'centre',    name:'Centre Circle', icon:'⚽', cx:50, cy:48},
-  {key:'westgoal',  name:'West Goal',     icon:'🥅', cx:15, cy:48},
-  {key:'eastgoal',  name:'East Goal',     icon:'🥅', cx:85, cy:48},
-  {key:'northstand',name:'North Stand',   icon:'🎟️', cx:50, cy:15},
-  {key:'southstand',name:'South Stand',   icon:'📣', cx:50, cy:82},
-  {key:'nwcorner',  name:'NW Corner',     icon:'🚩', cx:20, cy:20},
-  {key:'necorner',  name:'NE Corner',     icon:'🚩', cx:80, cy:20},
-  {key:'swcorner',  name:'SW Corner',     icon:'🚩', cx:20, cy:76},
-  {key:'secorner',  name:'SE Corner',     icon:'🚩', cx:80, cy:76},
-  {key:'dugout',    name:'Dugout',        icon:'🪑', cx:35, cy:62},
-  {key:'pressbox',  name:'Press Box',     icon:'🎤', cx:65, cy:62},
-  {key:'track',     name:'Running Track',  icon:'🏃', cx:50, cy:96},
-];
-// Added (bonus) stations get their own perimeter zones (concourse / gates),
-// laid across the very top so they read as "extra" venues around the ground.
-function bonusZone(idx,total){
-  const perRow=Math.min(Math.max(total,1),5);
-  const col=idx%perRow, row=Math.floor(idx/perRow);
-  const slotW=92/perRow;
-  const cx=Math.max(8,Math.min(92, 4+slotW*col+slotW/2));
-  const cy=6+row*15;
-  return {name:'Concourse', icon:'🎪', cx, cy};
-}
-// How far DOWN the main pitch is pushed to clear the added-station band.
-function bonusBandPush(){
-  if(!bonusStations.length)return 0;
-  const perRow=Math.min(Math.max(bonusStations.length,1),5);
-  return 13*Math.ceil(bonusStations.length/perRow);
-}
-
-// Draw the stadium background INCLUDING outlined zone areas, so each
-// station visibly sits inside a marked region of the ground.
-function drawStadium(floor, push){
-  const svgNS='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(svgNS,'svg');
-  svg.setAttribute('class','floor-scene');
-  svg.setAttribute('viewBox','0 0 1000 640');
-  svg.setAttribute('preserveAspectRatio','none');
-  // pushY shifts the pitch graphics down in step with the stations.
-  const pY=(push/100)*640;
-  svg.innerHTML=`
-    <rect x="0" y="0" width="1000" height="640" fill="rgba(62,207,142,.08)"/>
-    <g transform="translate(0,${pY})">
-      <!-- stand / tribune backdrop -->
-      <rect x="20" y="${20}" width="960" height="${600-push*6}" rx="22"
-            fill="rgba(255,255,255,.02)" stroke="rgba(255,255,255,.14)" stroke-width="3"/>
-      <!-- pitch -->
-      <rect x="120" y="120" width="760" height="380" rx="10"
-            fill="rgba(62,207,142,.14)" stroke="rgba(255,255,255,.30)" stroke-width="4"/>
-      <!-- mowing stripes -->
-      <g fill="rgba(255,255,255,.03)">
-        <rect x="120" y="120" width="95" height="380"/>
-        <rect x="310" y="120" width="95" height="380"/>
-        <rect x="500" y="120" width="95" height="380"/>
-        <rect x="690" y="120" width="95" height="380"/>
-      </g>
-      <g stroke="rgba(255,255,255,.40)" stroke-width="3" fill="none">
-        <line x1="500" y1="120" x2="500" y2="500"/>
-        <circle cx="500" cy="310" r="62"/>
-        <rect x="120" y="220" width="70" height="180"/>
-        <rect x="810" y="220" width="70" height="180"/>
-        <rect x="120" y="270" width="28" height="80"/>
-        <rect x="852" y="270" width="28" height="80"/>
-      </g>
-      <!-- running track ring -->
-      <ellipse cx="500" cy="310" rx="455" ry="250" fill="none"
-               stroke="rgba(245,166,35,.30)" stroke-width="10" stroke-dasharray="2 0"/>
-    </g>`;
-  floor.appendChild(svg);
-}
+/* ─── LAYOUT ─── Routes flow left→right as a journey (CSS handles the row).
+   Routes are tiered Ready / Steady / Go via tierFor(). No absolute
+   positioning, no stadium scene; connectors are simple → arrows. */
 
 /* ─── REFRESH ─── */
 async function refresh(){
@@ -2096,9 +2037,11 @@ async function refresh(){
   if(!me.isTeacher){
     const inv=await sGet(K_INVITE());
     const ib=$('#inviteBanner');
-    if(inv&&inv.bonusId&&inv.bonusId!==lastInviteId){
+    const invRoute=inv&&inv.bonusId?bonusStations.find(x=>x.id===inv.bonusId):null;
+    const invClosed=invRoute&&invRoute.closed;
+    if(inv&&inv.bonusId&&inv.bonusId!==lastInviteId&&!invClosed){
       ib.classList.remove('hide');
-      ib.innerHTML=`🚀 New station added: <strong>${esc(inv.name)}</strong> — <button class="btn btn-purple btn-sm" data-bid="${esc(inv.bonusId)}">Join now</button>`;
+      ib.innerHTML=`🚀 New route added: <strong>${esc(inv.name)}</strong> — <button class="btn btn-purple btn-sm" data-bid="${esc(inv.bonusId)}">Join now</button>`;
       const jb=ib.querySelector('button[data-bid]');
       if(jb)jb.onclick=()=>goToInvite(jb.dataset.bid);
     } else {
@@ -2163,94 +2106,9 @@ async function refresh(){
     } else chatB.classList.add('hide');
   } else chatB.classList.add('hide');
 
-  // Draw floor — the map IS a sports stadium; each station sits on a zone.
+  // Draw floor — Ready / Steady / Go routes as a left-to-right journey.
   const floor=$('#floor'); floor.innerHTML='';
-  const push=bonusBandPush();
 
-  // Resolve a zone for each main station (wraps if numStations > zones).
-  const zoneFor=i=>STADIUM_ZONES[i % STADIUM_ZONES.length];
-  // Convert a zone centre [cx,cy in %] to a top-left card anchor [left%,top%].
-  // Card ≈ 172px wide / ≈150px tall on an 1000×640 floor → ~8.6% / ~12% half-extents.
-  const HALF_W=8.6, HALF_H=11;
-  const anchorFromCentre=(cx,cy)=>[
-    Math.max(1,Math.min(82, cx-HALF_W)),
-    Math.max(0,Math.min(84, cy-HALF_H))
-  ];
-  // Build positions for main stations from their zones, pushed down by band.
-  const pos=[];
-  for(let i=0;i<cfg.numStations;i++){
-    const z=zoneFor(i);
-    pos.push(anchorFromCentre(z.cx, z.cy+push));
-  }
-
-  // Render the stadium background (the only scene), shifted with the pitch.
-  drawStadium(floor, push);
-
-  // Size the floor so the lowest-positioned stations are never clipped.
-  const usedTops=pos.map(p=>p[1]);
-  if(bonusStations.length)usedTops.push(push);
-  const maxTop=Math.max(36,...usedTops,(96+push)-HALF_H); // track zone sits low
-  const CARD_H=170, PAD=40;
-  const floorH=Math.max(620,Math.round((CARD_H+PAD)/(1-maxTop/100)));
-  floor.style.setProperty('--floor-h',floorH+'px');
-
-  // ── Draw the connector links (1→2→…→N) as an SVG overlay ──
-  // Station card is 172px wide; cards are anchored top-left at the
-  // layout %, so a connector should run from one card's centre to the next.
-  // We approximate each card centre as (left% , top%) offset by half a card.
-  if(cfg.numStations>=2){
-    const svgNS='http://www.w3.org/2000/svg';
-    const svg=document.createElementNS(svgNS,'svg');
-    svg.setAttribute('class','floor-links');
-    svg.setAttribute('preserveAspectRatio','none');
-    // We position points in pixel space using the floor's rendered size.
-    const fw=floor.clientWidth||floor.offsetWidth||800;
-    const fh=floorH;
-    svg.setAttribute('viewBox',`0 0 ${fw} ${fh}`);
-    const CARD_W=172, halfH=78;   // approx half card height for vertical centring
-    const centre=i=>{
-      const p=pos[i]||[10,14];
-      const x=(p[0]/100)*fw + CARD_W/2;
-      const y=(p[1]/100)*fh + halfH;
-      return [Math.min(Math.max(x,12),fw-12), Math.min(Math.max(y,12),fh-12)];
-    };
-    // arrow marker defs
-    const defs=document.createElementNS(svgNS,'defs');
-    svg.appendChild(defs);
-    for(let i=0;i<cfg.numStations-1;i++){
-      const a=centre(i), b=centre(i+1);
-      const fromIdx=i+1, toIdx=i+2;
-      // link state: done if (teacher? n/a) student has finished fromIdx; open if fromIdx done and toIdx not yet
-      let cls='link-line', dotCls='link-dot', arrCls='link-arrow';
-      if(!me.isTeacher&&cfg.sequential){
-        if(myDone.includes(fromIdx)&&myDone.includes(toIdx)){cls+=' link-done';dotCls+=' ld-done';arrCls+=' la-done';}
-        else if(myDone.includes(fromIdx)){cls+=' link-open';dotCls+=' ld-open';arrCls+=' la-open';}
-      }
-      // line
-      const line=document.createElementNS(svgNS,'line');
-      line.setAttribute('x1',a[0]);line.setAttribute('y1',a[1]);
-      line.setAttribute('x2',b[0]);line.setAttribute('y2',b[1]);
-      line.setAttribute('class',cls);
-      svg.appendChild(line);
-      // arrowhead near the destination
-      const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-      const ax=b[0]-Math.cos(ang)*22, ay=b[1]-Math.sin(ang)*22;
-      const sz=7;
-      const p1=[ax+Math.cos(ang)*sz, ay+Math.sin(ang)*sz];
-      const p2=[ax+Math.cos(ang+2.5)*sz, ay+Math.sin(ang+2.5)*sz];
-      const p3=[ax+Math.cos(ang-2.5)*sz, ay+Math.sin(ang-2.5)*sz];
-      const tri=document.createElementNS(svgNS,'polygon');
-      tri.setAttribute('points',`${p1[0]},${p1[1]} ${p2[0]},${p2[1]} ${p3[0]},${p3[1]}`);
-      tri.setAttribute('class',arrCls);
-      svg.appendChild(tri);
-      // small node dot at the origin
-      const dot=document.createElementNS(svgNS,'circle');
-      dot.setAttribute('cx',a[0]);dot.setAttribute('cy',a[1]);dot.setAttribute('r',5);
-      dot.setAttribute('class',dotCls);
-      svg.appendChild(dot);
-    }
-    floor.appendChild(svg);
-  }
   for(let i=0;i<cfg.numStations;i++){
     const idx=i+1;
     const occ=byStation[idx]||[];
@@ -2262,11 +2120,16 @@ async function refresh(){
     const locked=(!me.isTeacher&&cfg.sequential&&myUnlocked&&!myUnlocked.has(idx));
     const isNextUp=(!me.isTeacher&&cfg.sequential&&!locked&&!myDone.includes(idx)&&idx!==1&&myDone.includes(idx-1));
     const docs=docsFor(idx);
-    const zone=zoneFor(i);
+    const tier=tierFor(idx);
+
+    // Each route is a step: [card] → (arrow, unless last)
+    const step=document.createElement('div');
+    step.className='flow-step';
+
     const el=document.createElement('div');
-    el.className='station'+(hasHelp?' has-help':'')+(hasCard&&!hasHelp?' has-card':'')+(isFinal?' is-final':'')+(locked?' is-locked':'')+(isNextUp?' is-unlocked-next':'');
-    if(pos[i]){el.style.left=pos[i][0]+'%';el.style.top=pos[i][1]+'%';}
-    el.style.borderTopColor=hasHelp?'var(--accent2)':hasCard?'var(--blue)':occ.length?(allDone?'var(--go)':'var(--warn)'):'rgba(255,255,255,.15)';
+    el.className='station flow-card tier-'+tier.key+(hasHelp?' has-help':'')+(hasCard&&!hasHelp?' has-card':'')+(isFinal?' is-final':'')+(locked?' is-locked':'')+(isNextUp?' is-unlocked-next':'');
+    // top-border colour: help/card states win, else the tier accent
+    el.style.borderTopColor=hasHelp?'var(--accent2)':hasCard?'var(--blue)':(tier.key==='ready'?'var(--blue)':tier.key==='steady'?'var(--warn)':'var(--go)');
     const chips=occ.map(s=>{
       const mine=(!me.isTeacher&&s.name===me.name)?' chip-me':'';
       let st=s.status; if(!me.isTeacher&&st==='help')st='busy';
@@ -2279,9 +2142,10 @@ async function refresh(){
       `<a class="station-doc-link" href="${esc(d.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📎 ${esc(d.label||docLabelFromUrl(d.url))}</a>`
     ).join('')}${docs.length>2?`<span class="station-doc-link" style="opacity:.6">+${docs.length-2} more</span>`:''}</div>`:'';
     el.innerHTML=`${occ.length?`<span class="station-cnt">${occ.length}</span>`:''}
+      <span class="flow-num">${idx}</span>
       ${locked?'<span class="station-lock">🔒</span>':''}
       ${me.isTeacher?`<button class="station-edit" data-sidx="${idx}" title="Rename / edit links">✎</button>`:''}
-      <div class="station-zone">${zone.icon} ${esc(zone.name)}</div>
+      <div class="station-zone">${tier.icon} ${tier.name}</div>
       <div class="station-kicker">${stationKicker(idx,cfg.numStations)}</div>
       <div class="station-label">${esc(stationLabel(idx,cfg.numStations))}</div>
       ${docHtml}
@@ -2289,7 +2153,7 @@ async function refresh(){
     if(!me.isTeacher){
       if(locked){el.onclick=()=>{
         const need=stationLabel(idx-1,cfg.numStations);
-        toast('🔒 Finish "'+need+'" first to unlock this station.');
+        toast('🔒 Finish "'+need+'" first to unlock this route.');
       };}
       else el.onclick=()=>openTask(idx,false,null);
     }
@@ -2298,18 +2162,30 @@ async function refresh(){
       if(eb)eb.onclick=e=>{e.stopPropagation();editStation(idx);};
       el.querySelectorAll('.chip-clickable').forEach(ch=>{ch.onclick=e=>{e.stopPropagation();openTeacherChat(decodeURIComponent(ch.dataset.n));};});
     }
-    floor.appendChild(el);
+    step.appendChild(el);
+
+    // connector arrow between routes (reflects sequential progress for students)
+    if(idx<cfg.numStations){
+      const arrow=document.createElement('div');
+      arrow.className='flow-arrow';
+      if(!me.isTeacher&&cfg.sequential){
+        if(myDone.includes(idx)&&myDone.includes(idx+1))arrow.className+=' fa-done';
+        else if(myDone.includes(idx))arrow.className+=' fa-open';
+      }
+      arrow.textContent='→';
+      step.appendChild(arrow);
+    }
+
+    floor.appendChild(step);
   }
 
   // Bonus stations
   bonusStations.forEach((b,bi)=>{
     const occ=byStation[b.id]||[];
     const hasHelp=me.isTeacher&&occ.some(s=>s.status==='help');
+    const isClosed=!!b.closed;
     const el=document.createElement('div');
-    el.className='station is-bonus'+(hasHelp?' has-help':'');
-    const bz=bonusZone(bi,bonusStations.length);
-    const bp=anchorFromCentre(bz.cx,bz.cy);
-    el.style.left=bp[0]+'%'; el.style.top=bp[1]+'%';
+    el.className='station flow-card is-bonus'+(hasHelp?' has-help':'')+(isClosed?' is-closed':'');
     el.style.borderTopColor='var(--purple)';
     const chips=occ.map(s=>{
       const mine=(!me.isTeacher&&s.name===me.name)?' chip-me':'';
@@ -2322,22 +2198,39 @@ async function refresh(){
     const bdocHtml=bdocs.length?`<div class="station-docs">${bdocs.slice(0,2).map(d=>
       `<a class="station-doc-link" href="${esc(d.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📎 ${esc(d.label||docLabelFromUrl(d.url))}</a>`
     ).join('')}${bdocs.length>2?`<span class="station-doc-link" style="opacity:.6">+${bdocs.length-2} more</span>`:''}</div>`:'';
-    const delBtn=me.isTeacher?`<button class="station-del" data-bid="${b.id}" title="Remove bonus station">✕</button>`:'';
+    const closeBtn=me.isTeacher?`<button class="station-close" data-bid="${b.id}" title="${isClosed?'Reopen this route':'Close this route (no new students)'}">${isClosed?'🔓':'🔒'}</button>`:'';
+    const delBtn=me.isTeacher?`<button class="station-del" data-bid="${b.id}" title="Remove bonus route">✕</button>`:'';
+    const closedBadge=isClosed?'<div class="station-closed-badge">🔒 Closed</div>':'';
     el.innerHTML=`${occ.length?`<span class="station-cnt">${occ.length}</span>`:''}
-      ${delBtn}
-      <div class="station-zone">${bz.icon} ${esc(bz.name)}</div>
-      <div class="station-kicker">✨ BONUS STATION</div>
+      ${closeBtn}${delBtn}
+      <div class="station-zone">🎪 Bonus</div>
+      <div class="station-kicker">✨ BONUS ROUTE</div>
       <div class="station-label">${esc(b.name)}</div>
+      ${closedBadge}
       ${taskPreview}
       ${bdocHtml}
       <div class="station-occ">${chips}</div>`;
     if(!me.isTeacher){el.onclick=()=>openTask(b.id,true,b);}
     else{
+      const cb=el.querySelector('.station-close');
+      if(cb)cb.onclick=async(e)=>{
+        e.stopPropagation();
+        const tgt=bonusStations.find(x=>x.id===b.id); if(!tgt)return;
+        tgt.closed=!tgt.closed;
+        await sSet(K_BONUS(),bonusStations);
+        // If we just closed the route currently being advertised, pull the invite.
+        if(tgt.closed){const inv=await sGet(K_INVITE());if(inv&&inv.bonusId===b.id)await sDel(K_INVITE());}
+        toast(tgt.closed?('🔒 Closed "'+b.name+'" — no new students can enter.'):('🔓 Reopened "'+b.name+'".'));
+        refresh();
+      };
       const db=el.querySelector('.station-del');
-      if(db)db.onclick=async(e)=>{e.stopPropagation();if(confirm('Remove "'+b.name+'" bonus station?')){bonusStations=bonusStations.filter(x=>x.id!==b.id);await sSet(K_BONUS(),bonusStations);refresh();}};
+      if(db)db.onclick=async(e)=>{e.stopPropagation();if(confirm('Remove "'+b.name+'" bonus route?')){bonusStations=bonusStations.filter(x=>x.id!==b.id);await sSet(K_BONUS(),bonusStations);refresh();}};
       el.querySelectorAll('.chip-clickable').forEach(ch=>{ch.onclick=e=>{e.stopPropagation();openTeacherChat(decodeURIComponent(ch.dataset.n));};});
     }
-    floor.appendChild(el);
+    const bstep=document.createElement('div');
+    bstep.className='flow-step';
+    bstep.appendChild(el);
+    floor.appendChild(bstep);
   });
 }
 
@@ -2346,8 +2239,8 @@ let _editStationIdx=null;
 function editStation(idx){
   _editStationIdx=idx;
   $('#editStationModal').dataset.mode='station';
-  $('#editStationTitle').textContent='✏️ Edit Station';
-  $('#editStationSub').textContent='Station '+idx+' — rename and attach resource links students will see.';
+  $('#editStationTitle').textContent='✏️ Edit Route';
+  $('#editStationSub').textContent='Route '+idx+' — rename and attach resource links students will see.';
   $('#editStationName').value=stationLabel(idx,cfg.numStations);
   const rows=$('#editDocRows'); rows.innerHTML='';
   const docs=docsFor(idx);
@@ -2417,6 +2310,11 @@ async function logMove(from,to){
 
 async function openTask(idx,isBonus,bonusData){
   const rec=await sGet(kStu(me.name));
+  // Closed bonus route — block new entry, but let anyone already here continue.
+  if(isBonus&&bonusData&&bonusData.closed&&(!rec||rec.station!==idx)){
+    toast('🔒 "'+bonusData.name+'" is closed — you can\'t join it now.');
+    return;
+  }
   // Sequential gating — block opening a station that isn't unlocked yet.
   if(!isBonus&&cfg.sequential&&!isStationUnlocked(idx,rec)){
     const need=stationLabel(idx-1,cfg.numStations);
